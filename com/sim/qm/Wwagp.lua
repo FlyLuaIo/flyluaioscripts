@@ -12,6 +12,10 @@ function Wwagp:init()
 	-- self.QmdevId = 0x3AEBEE64
 	-- WinCtrl new firmware
 	self.QmdevId = 0x158040CC
+	-- Both firmware generations are in the field: the old one reports 3AEBEE64,
+	-- the new one 158040CC.  Listing only one of them silently drops every
+	-- CfgRpn line of the other batch, so both are listed here.
+	self.QmdevIds = {0x158040CC, 0x3AEBEE64}
 	self.FastTurnsPerSecond = 5
 	if _G.ilua_hw_assigned_wwagp == nil then
 		_G.ilua_hw_assigned_wwagp = 0

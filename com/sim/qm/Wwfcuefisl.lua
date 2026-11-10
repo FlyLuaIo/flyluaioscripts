@@ -7,6 +7,8 @@
 local Wwfcuefisl = oop.class(com.sim.qm.Wwfcu)
 function Wwfcuefisl:init()
 	self.QmdevId = 0x2BA2DB51
+	-- units with newer firmware report 2465B044 instead of 2BA2DB51
+	self.QmdevIds = {0x2BA2DB51, 0x2465B044}
 	if _G.ilua_hw_assigned_wwfcuefisl == nil then
 		_G.ilua_hw_assigned_wwfcuefisl = 0
 		self.ledIds = {

@@ -10,12 +10,49 @@ local bit = require("bit")
 -- No return value.
 function Qmdev:init()
     self.QmdevId = 0
+    -- Optional: every QmdevId this device model has reported.  The hardware id
+    -- is a CRC32 of the USB product-name string, so a firmware change or a new
+    -- batch renames the device and the old id stops matching.  Device scripts
+    -- list all of them, e.g.
+    --     self.QmdevId  = 0x247CC218
+    --     self.QmdevIds = {0x247CC218, 0x31E593F2}
+    self.QmdevIds = nil
     self.FastTurnsPerSecond = 40
     self.MaxBrightness = 100
     self.KeyTable = {}
     self.Bits = {}
 
     -- uluaLog('Qmdev:init')
+end
+
+-- The ids this device answers to.  QmdevIds wins when a device script sets it,
+-- otherwise the single QmdevId is used, so existing scripts behave unchanged.
+function Qmdev:IdList()
+    if self.QmdevIds ~= nil and #self.QmdevIds > 0 then
+        return self.QmdevIds
+    end
+    return { self.QmdevId }
+end
+
+-- Send one config record to every id of this model.  A record aimed at an id
+-- that is not present is dropped by the core (it logs "UPD_CFG dropped"), so
+-- sending to all of them is how a model with several hardware ids is covered.
+function Qmdev:SendConfig(str)
+    for _, id in ipairs(self:IdList()) do
+        uluaQmdevConfig(id, str)
+    end
+end
+
+function Qmdev:SendRegisterKey(KeyIdx, PressStr, ReleaseStr, FastStr)
+    for _, id in ipairs(self:IdList()) do
+        uluaQmdevRegisterKey(id, KeyIdx, PressStr, ReleaseStr, FastStr)
+    end
+end
+
+function Qmdev:SendClearKey(KeyIdx)
+    for _, id in ipairs(self:IdList()) do
+        uluaQmdevClearKey(id, KeyIdx)
+    end
 end
 
 -- Set FastTurnsPerSecond and MaxBrightness if provided.
@@ -65,7 +102,7 @@ function Qmdev:CfgEncTypeFull(DataType, DecKey, IncKey, Rpnstr, SlowStep, FastSt
     str = str .. tostring(StepMode) .. ';'
     str = str .. tostring(MinStep) .. ';' .. tostring(MaxStep) .. ';'
     str = str .. '"' .. Rpnstr .. '"'
-    uluaQmdevConfig(self.QmdevId, str)
+    self:SendConfig(str)
     -- uluaLog(self.QmdevId .. ', ' .. str)
 end
 
@@ -90,7 +127,7 @@ end
 function Qmdev:CfgTog(KeyIdx, BeventStr, RpnStr)
     self:AddKey(KeyIdx)
     str = 'uluaSet(uluaFind("' .. BeventStr .. '"), 1-uluaGet(uluaFind("' .. RpnStr .. '")))'
-    uluaQmdevRegisterKey(self.QmdevId, KeyIdx, str, "", "")
+    self:SendRegisterKey(KeyIdx, str, "", "")
     -- uluaLog(self.QmdevId .. ', ' .. str)
 end
 
@@ -104,7 +141,7 @@ function Qmdev:CfgFc(KeyIdx, FuncPressStr, FuncReleaseStr, FuncFastStr)
     FuncReleaseStr = FuncReleaseStr == nil and "" or FuncReleaseStr
     FuncFastStr = FuncFastStr == nil and "" or FuncFastStr
     self:ClearKey(KeyIdx)
-    uluaQmdevRegisterKey(self.QmdevId, KeyIdx, FuncPressStr, FuncReleaseStr, FuncFastStr)
+    self:SendRegisterKey(KeyIdx, FuncPressStr, FuncReleaseStr, FuncFastStr)
     -- uluaLog(self.QmdevId .. ', ' .. FuncPressStr .. ', '.. FuncReleaseStr .. ', '.. FuncFastStr)
 end
 
@@ -112,7 +149,7 @@ end
 -- @KeyIdx: (number) Key index
 -- No return value.
 function Qmdev:ClearKey(KeyIdx)
-    uluaQmdevClearKey(self.QmdevId, KeyIdx)
+    self:SendClearKey(KeyIdx)
     self.KeyTable[KeyIdx] = nil
 end
 
@@ -190,7 +227,7 @@ function Qmdev:CfgLongFc(KeyIdx, WaitMs, LongPressFunc, ShortPressFunc, InitPres
     strrelease = "_G.QmdevReleaseCallBackFunc(" .. tostring(KeyIdx) .. "," .. tostring(WaitMs) .. ")"
     -- uluaLog(strpress)
     -- uluaLog(strrelease)
-    uluaQmdevRegisterKey(self.QmdevId, KeyIdx, strpress, strrelease, "")
+    self:SendRegisterKey(KeyIdx, strpress, strrelease, "")
 end
 
 -- CfgCmd(2, 9, "39101 (>K:ROTOR_BRAKE)", "")
@@ -305,7 +342,7 @@ function Qmdev:CfgCmd(KeyIdx, CmdPressStr, CmdReleaseStr)
     if CmdReleaseStr ~= nil then
         str = str .. ';"' .. CmdReleaseStr .. '"'
     end
-    uluaQmdevConfig(self.QmdevId, str)
+    self:SendConfig(str)
     -- uluaLog(self.QmdevId .. ', ' .. str)
 end
 
@@ -323,7 +360,7 @@ function Qmdev:CfgVal(KeyIdx, ValStr, PressInt, ReleaseInt)
     str = 'DFKEY;' .. tostring(KeyIdx) .. ';'
     str = str .. (PressInt == nil and '' or tostring(PressInt)) .. ';'
     str = str .. (ReleaseInt == nil and '' or tostring(ReleaseInt)) .. ';"' .. ValStr .. '"'
-    uluaQmdevConfig(self.QmdevId, str)
+    self:SendConfig(str)
     -- uluaLog(self.QmdevId .. ', ' .. str)
 end
 
@@ -336,7 +373,7 @@ function Qmdev:CfgValT(KeyIdx, ValStr, Int0, Int1)
     str = str .. ValStr .. '";'
     str = str .. (Int0 == nil and '0' or tostring(Int0)) .. ';'
     str = str .. (Int0 == nil and '1' or tostring(Int1))
-    uluaQmdevConfig(self.QmdevId, str)
+    self:SendConfig(str)
     -- uluaLog(self.QmdevId .. ', ' .. str)
 end
 

@@ -7,6 +7,8 @@
 local Wwpap3 = oop.class(com.sim.Qmdev)
 function Wwpap3:init()
 	self.QmdevId = 0x3A3C0513
+	-- a second id observed for this model: 12C2D13E
+	self.QmdevIds = {0x3A3C0513, 0x12C2D13E}
 	self.FastTurnsPerSecond = 5
 	if _G.ilua_hw_assigned_wwpap3 == nil then
 		_G.ilua_hw_assigned_wwpap3 = 0

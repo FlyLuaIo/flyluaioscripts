@@ -7,6 +7,8 @@
 local Wwursa = oop.class(com.sim.Qmdev)
 function Wwursa:init()
 	self.QmdevId = 0x247CC218
+	-- newer firmware/batch reports a different CRC32 of the USB product name
+	self.QmdevIds = {0x247CC218, 0x31E593F2}
 	self.FastTurnsPerSecond = 5
 	if _G.ilua_hw_assigned_wwursa == nil then
 		self.PackageConter = 0

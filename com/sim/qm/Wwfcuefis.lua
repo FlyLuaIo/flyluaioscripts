@@ -7,6 +7,8 @@
 local Wwfcuefis = oop.class(com.sim.qm.Wwfcu)
 function Wwfcuefis:init()
 	self.QmdevId = 0x06D3042B
+	-- other ids this model has reported: 2DC0E7DD and 3859B637
+	self.QmdevIds = {0x06D3042B, 0x2DC0E7DD, 0x3859B637}
 	if _G.ilua_hw_assigned_wwfcuefis == nil then
 		_G.ilua_hw_assigned_wwfcuefis = 0
 		self.ledIds = {
