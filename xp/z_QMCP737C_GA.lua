@@ -21,6 +21,27 @@ if not qmcp737c then return end
 
 uluaLog('QMCP737C for GA')
 
+-- VHF1/VHF2
+_G.qmcp737c_ga_com_switch = function(vhf1or2)
+    if vhf1or2 == 0 then
+        uluaSet(idr_qmcp737c_hid_ledvhf1, 1)
+        uluaSet(idr_qmcp737c_hid_ledvhf2, 0)
+        qmcp737c:CfgCmd(56, 'sim/radios/stby_com1_fine_down_833')
+        qmcp737c:CfgCmd(57, 'sim/radios/stby_com1_fine_up_833')
+        qmcp737c:CfgCmd(58, 'sim/radios/stby_com1_coarse_down_833')
+        qmcp737c:CfgCmd(59, 'sim/radios/stby_com1_coarse_up_833')
+        qmcp737c:CfgCmd(61, 'sim/radios/com1_standy_flip')
+    else
+        uluaSet(idr_qmcp737c_hid_ledvhf1, 0)
+        uluaSet(idr_qmcp737c_hid_ledvhf2, 1)
+        qmcp737c:CfgCmd(56, 'sim/radios/stby_com2_fine_down_833')
+        qmcp737c:CfgCmd(57, 'sim/radios/stby_com2_fine_up_833')
+        qmcp737c:CfgCmd(58, 'sim/radios/stby_com2_coarse_down_833')
+        qmcp737c:CfgCmd(59, 'sim/radios/stby_com2_coarse_up_833')
+        qmcp737c:CfgCmd(61, 'sim/radios/com2_standy_flip')
+    end
+end
+
 if PLANE_ICAO == 'B350' then
     qmcp737c:CfgEncFull(0, 1, 'sim/cockpit/radios/nav1_obs_degm', 1, 5, 0, 0, 360)
     qmcp737c:CfgEncFull(12, 13, 'sim/cockpit/autopilot/heading', 1, 5, 2, 0, 360)
@@ -246,26 +267,7 @@ else
     qmcp737c:CfgCmd(52, 'sim/instruments/map_zoom_in')
     qmcp737c:CfgCmd(53, '172/com_XPDR_mode_Turn_left')
     qmcp737c:CfgCmd(54, '172/com_XPDR_mode_Turn_right')
-    -- VHF1/VHF2
-    _G.qmcp737c_ga_com_switch = function(vhf1or2)
-        if vhf1or2 == 0 then
-            uluaSet(idr_qmcp737c_hid_ledvhf1, 1)
-            uluaSet(idr_qmcp737c_hid_ledvhf2, 0)
-            qmcp737c:CfgCmd(56, 'sim/radios/stby_com1_fine_down_833')
-            qmcp737c:CfgCmd(57, 'sim/radios/stby_com1_fine_up_833')
-            qmcp737c:CfgCmd(58, 'sim/radios/stby_com1_coarse_down_833')
-            qmcp737c:CfgCmd(59, 'sim/radios/stby_com1_coarse_up_833')
-            qmcp737c:CfgCmd(61, 'sim/radios/com1_standy_flip')
-        else
-            uluaSet(idr_qmcp737c_hid_ledvhf1, 0)
-            uluaSet(idr_qmcp737c_hid_ledvhf2, 1)
-            qmcp737c:CfgCmd(56, 'sim/radios/stby_com2_fine_down_833')
-            qmcp737c:CfgCmd(57, 'sim/radios/stby_com2_fine_up_833')
-            qmcp737c:CfgCmd(58, 'sim/radios/stby_com2_coarse_down_833')
-            qmcp737c:CfgCmd(59, 'sim/radios/stby_com2_coarse_up_833')
-            qmcp737c:CfgCmd(61, 'sim/radios/com2_standy_flip')
-        end
-    end
+
     qmcp737c_ga_com_switch(idr_qmcp737c_hid_condbtn_60:Get())
     -- key 60: VHF1 VHF2 Push Toggle
     -- it will trigger idr_qmcp737c_hid_condbtn_60:ChangedUpdate()
