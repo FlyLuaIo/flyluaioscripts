@@ -427,13 +427,13 @@ else
     qmpe:GetBkl("(L:PED_PANEL_LIGHT_CONTROL, number)", 0.3) -- 0~300
 end
 
-qmpe:GetLock1("(A:GEAR LEFT POSITION, percent over 100)")
-qmpe:GetLock2("(A:GEAR CENTER POSITION, percent over 100)")
-qmpe:GetLock3("(A:GEAR RIGHT POSITION, percent over 100)")
+qmpe:GetLock1("(L:switch_453_73X, number) 0 >")
+qmpe:GetLock2("(L:switch_450_73X, number) 0 >")
+qmpe:GetLock3("(L:switch_454_73X, number) 0 >")
 
-qmpe:GetUnlock1("(L:MSATR_GEAR_LEFT_UNLK_LT)")
-qmpe:GetUnlock2("(L:MSATR_GEAR_NOSE_UNLK_LT)")
-qmpe:GetUnlock3("(L:MSATR_GEAR_RIGHT_UNLK_LT)")
+qmpe:GetUnlock1("(L:switch_451_73X, number) 0 >")
+qmpe:GetUnlock2("(L:switch_449_73X, number) 0 >")
+qmpe:GetUnlock3("(L:switch_452_73X, number) 0 >")
 
 -- =====RMP radio
 qmpe:GetRmp1("(A:COM ACTIVE FREQUENCY:1,KHz)", "(A:COM STANDBY FREQUENCY:1, KHz) near")
