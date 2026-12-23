@@ -15,6 +15,44 @@ uluaLog("QMPE for ifly 737MAX8")
 -- button binding
 
 -- RMP
+local lua_nav1_or_nav2 = 0 -- NAV1 default value
+if g_qmpe_pmdg737_use_nav ~= 0 then
+    --NAV1/NAV2
+    qmpe:CfgRpn(28, "(>K:NAV1_RADIO_FRACT_DEC)")
+    qmpe:CfgRpn(29, "(>K:NAV1_RADIO_FRACT_INC)")
+
+    qmpe:CfgRpn(30, "(>K:NAV1_RADIO_WHOLE_DEC)")
+    qmpe:CfgRpn(31, "(>K:NAV1_RADIO_WHOLE_INC)")
+    qmpe:CfgRpn(33, "(>K:NAV1_RADIO_SWAP)")
+    uluaWriteCmd(tostring(lua_nav1_or_nav2) .. " (>L:A32NX_RMP_R_SELECTED_MODE)")
+    function set_nav1_nav2()
+        uluaWriteCmd(tostring(lua_nav1_or_nav2) .. " (>L:A32NX_RMP_R_SELECTED_MODE)")
+        if lua_nav1_or_nav2 == 0 then
+            qmpe:CfgRpn(28, "(>K:NAV1_RADIO_FRACT_DEC)")
+            qmpe:CfgRpn(29, "(>K:NAV1_RADIO_FRACT_INC)")
+
+            qmpe:CfgRpn(30, "(>K:NAV1_RADIO_WHOLE_DEC)")
+            qmpe:CfgRpn(31, "(>K:NAV1_RADIO_WHOLE_INC)")
+            qmpe:CfgRpn(33, "(>K:NAV1_RADIO_SWAP)")
+        else
+            qmpe:CfgRpn(28, "(>K:NAV2_RADIO_FRACT_DEC)")
+            qmpe:CfgRpn(29, "(>K:NAV2_RADIO_FRACT_INC)")
+
+            qmpe:CfgRpn(30, "(>K:NAV2_RADIO_WHOLE_DEC)")
+            qmpe:CfgRpn(31, "(>K:NAV2_RADIO_WHOLE_INC)")
+            qmpe:CfgRpn(33, "(>K:NAV2_RADIO_SWAP)")
+        end
+    end
+
+    function flip_nav1_nav2()
+        lua_nav1_or_nav2 = 1 - lua_nav1_or_nav2
+        set_nav1_nav2()
+    end
+
+    qmpe:CfgFc(32, "flip_nav1_nav2()")
+else
+    qmpe:CfgRpn(32, "(L:A32NX_RMP_R_TOGGLE_SWITCH) ! (>L:A32NX_RMP_R_TOGGLE_SWITCH)")
+end
 -- Power On/Off
 qmpe:CfgRpn(4, "17 (>L:VC_Communications_trigger_VAL,number)", "18 (>L:VC_Communications_trigger_VAL,number)")
 qmpe:CfgRpn(32, "333 (>L:VC_Navigation_trigger_VAL,number)", "334 (>L:VC_Navigation_trigger_VAL,number)")
@@ -60,10 +98,22 @@ qmpe:CfgRpn(23, "41 (>L:VC_Air_Systems_trigger_VAL,number)")
 qmpe:CfgRpn(8, "419 (>L:VC_Navigation_trigger_VAL,number)")
 qmpe:CfgRpn(9, "420 (>L:VC_Navigation_trigger_VAL,number)")
 -- RMP2
--- VHF1
-qmpe:CfgRpn(34, "(>H:A32NX_RMP_R_VHF1_BUTTON_PRESSED)")
--- VHF2
-qmpe:CfgRpn(35, "(>H:A32NX_RMP_R_VHF2_BUTTON_PRESSED)")
+if g_qmpe_pmdg737_use_nav == 0 then
+    -- RMP2
+    -- VHF1
+    qmpe:CfgRpn(34, "(>H:A32NX_RMP_R_VHF1_BUTTON_PRESSED)")
+    -- VHF2
+    qmpe:CfgRpn(35, "(>H:A32NX_RMP_R_VHF2_BUTTON_PRESSED)")
+else
+    function force_nav1_nav2(val)
+        lua_nav1_or_nav2 = val
+        set_nav1_nav2()
+    end
+
+    qmpe:CfgFc(34, "force_nav1_nav2(0)")
+    qmpe:CfgFc(35, "force_nav1_nav2(1)")
+end
+
 
 -- weather SYS 1/OFF/2
 qmpe:CfgRpn(36, "0 (>L:XMLVAR_A320_WeatherRadar_Sys)")
@@ -102,8 +152,36 @@ qmpe:CfgRpn(79, "9 (>L:VC_Warning_Systems_trigger_VAL,number)", "10 (>L:VC_Warni
 qmpe:CfgRpn(45, "1 (>L:A32NX_DCDU_ATC_MSG_ACK)")
 
 -- INTEG LT
-qmpe:CfgRpn(46, "48 (>L:VC_Miscellaneous_trigger_VAL,number)")
-qmpe:CfgRpn(47, "49 (>L:VC_Miscellaneous_trigger_VAL,number)")
+    function INT_LT_dec1_action(isup)
+            uluaWriteCmd("46 (>L:VC_Miscellaneous_trigger_VAL,number) 137 (>L:VC_Instruments_trigger_VAL,number)")
+    end
+
+    function INT_LT_dec2_action()
+        uluaWriteCmd("139 (>L:VC_Instruments_trigger_VAL,number) 8 (>L:VC_Miscellaneous_trigger_VAL,number)")
+        
+        uluasetTimeout("INT_LT_dec1_action()", 100)
+    end
+
+    qmpe:CfgFc(46, "INT_LT_dec2_action()")
+    
+    function INT_LT_inc1_action(isup)
+            uluaWriteCmd("47 (>L:VC_Miscellaneous_trigger_VAL,number) 138 (>L:VC_Instruments_trigger_VAL,number)")
+    end
+
+    function INT_LT_inc2_action()
+        uluaWriteCmd("140 (>L:VC_Instruments_trigger_VAL,number) 9 (>L:VC_Miscellaneous_trigger_VAL,number)")
+        
+        uluasetTimeout("INT_LT_inc1_action()", 100)
+    end
+
+    qmpe:CfgFc(47, "INT_LT_inc2_action()")
+    
+--qmpe:CfgRpn(46, "46 (>L:VC_Miscellaneous_trigger_VAL,number) , 137 (>L:VC_Instruments_trigger_VAL,number)")
+--与顶板一致，我想多加这两个代码同时控制，麻烦你加一下延迟试试
+--139 (>L:VC_Instruments_trigger_VAL,number) , 8 (>L:VC_Miscellaneous_trigger_VAL,number)
+--qmpe:CfgRpn(47, "47 (>L:VC_Miscellaneous_trigger_VAL,number) , 138 (>L:VC_Instruments_trigger_VAL,number)")
+--同上
+--140 (>L:VC_Instruments_trigger_VAL,number) , 9 (>L:VC_Miscellaneous_trigger_VAL,number)
 
 -- ECAM
 -- TO CONFIG
@@ -171,15 +249,26 @@ qmpe:CfgRpn(3, "72 (>L:VC_Communications_trigger_VAL,number)")
 qmpe:CfgRpn(5, "11 (>L:VC_Communications_trigger_VAL,number)", "12 (>L:VC_Communications_trigger_VAL,number)")
 
 ---- RMP2
+if g_qmpe_pmdg737_use_nav == 0 then
+    -- inner
+    qmpe:CfgRpn(28, "(>K:COM2_RADIO_FRACT_DEC)")
+    qmpe:CfgRpn(29, "(>K:COM2_RADIO_FRACT_INC)")
+    -- outer
+    qmpe:CfgRpn(30, "(>K:COM2_RADIO_WHOLE_DEC)")
+    qmpe:CfgRpn(31, "(>K:COM2_RADIO_WHOLE_INC)")
+    -- flip
+
+    qmpe:CfgRpn(33, "321 (>L:VC_Navigation_trigger_VAL,number)", "322 (>L:VC_Navigation_trigger_VAL,number)")
+end
 -- inner
-qmpe:CfgRpn(28, "(>K:COM2_RADIO_FRACT_DEC)")
-qmpe:CfgRpn(29, "(>K:COM2_RADIO_FRACT_INC)")
+--qmpe:CfgRpn(28, "341 (>L:VC_Navigation_trigger_VAL,number)")
+--qmpe:CfgRpn(29, "342 (>L:VC_Navigation_trigger_VAL,number)")
 -- outer
-qmpe:CfgRpn(30, "(>K:COM2_RADIO_WHOLE_DEC)")
-qmpe:CfgRpn(31, "(>K:COM2_RADIO_WHOLE_INC)")
+--qmpe:CfgRpn(30, "429 (>L:VC_Navigation_trigger_VAL,number)")
+--qmpe:CfgRpn(31, "430 (>L:VC_Navigation_trigger_VAL,number)")
 -- flip
 
-qmpe:CfgRpn(33, "321 (>L:VC_Navigation_trigger_VAL,number)", "322 (>L:VC_Navigation_trigger_VAL,number)")
+--qmpe:CfgRpn(33, "321 (>L:VC_Navigation_trigger_VAL,number)", "322 (>L:VC_Navigation_trigger_VAL,number)")
 -- qmpe:CfgRpn(33, "(>K:COM2_STBY_RADIO_SWAP)")
 
 -- ===========================================================
@@ -216,8 +305,13 @@ end
 -- =====RMP
 qmpe:GetR1vhf1("(L:VC_RTP_1_VHF1_LIGHT_VAL)")
 qmpe:GetR1vhf2("(L:VC_RTP_1_VHF2_LIGHT_VAL)")
-qmpe:GetR2vhf1("(L:VC_RTP_2_VHF1_LIGHT_VAL)")
-qmpe:GetR2vhf2("(L:VC_RTP_2_VHF2_LIGHT_VAL)")
+if g_qmpe_pmdg737_use_nav == 0 then
+    qmpe:GetR2vhf1("(L:A32NX_RMP_R_SELECTED_MODE) 1 ==")
+    qmpe:GetR2vhf2("(A:CIRCUIT AVIONICS ON,Bool)")
+else
+    qmpe:GetR2vhf1("(L:A32NX_RMP_R_SELECTED_MODE) 0 ==")
+    qmpe:GetR2vhf2("(L:A32NX_RMP_R_SELECTED_MODE) 1 ==")
+end
 -- =====ACP
 -- VHF1 TX LIGHT
 qmpe:GetSVhf1("(L:VC_ACP_1_Transmitter_VHF1_Line_LIGHT_VAL)")
@@ -266,8 +360,8 @@ qmpe:GetEClr("(L:A32NX_ECAM_SD_CURRENT_PAGE_INDEX) 12 ==")
 qmpe:GetESts("(L:A32NX_ECAM_SD_CURRENT_PAGE_INDEX) 11 ==")
 
 -- =====MISC
-qmpe:GetWarn('(L:VC_Fire_Warning_Light_1_VAL) 10 ==')
-qmpe:GetCaut('(L:VC_Master_Caution_Light_1_VAL,number) 10 ==')
+qmpe:GetWarn('(L:VC_Fire_Warning_Light_1_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
+qmpe:GetCaut('(L:VC_Master_Caution_Light_1_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
 
 qmpe:GetMsg("(L:A32NX_DCDU_ATC_MSG_WAITING, bool)")
 qmpe:GetFail("(L:I_XPDR_FAIL)")
@@ -281,17 +375,22 @@ qmpe:GetMax("(L:VC_FMC_1_Indicators_Light_LIGHT_VAL,number)")
 
 qmpe:GetBkl("(L:VC_Aft_Electronics_Panel_Light_SW_VAL,number)", 0.6) -- 0~100
 
-qmpe:GetLock1("(L:VC_GEAR_LIGHT_LEFT_GEAR_GREEN_VAL,number)")
-qmpe:GetLock2("(L:VC_GEAR_LIGHT_NOSE_GEAR_GREEN_VAL,number)")
-qmpe:GetLock3("(L:VC_GEAR_LIGHT_RIGHT_GEAR_GREEN_VAL,number)")
+qmpe:GetLock1('(L:VC_GEAR_LIGHT_LEFT_GEAR_GREEN_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
+qmpe:GetLock2('(L:VC_GEAR_LIGHT_NOSE_GEAR_GREEN_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
+qmpe:GetLock3('(L:VC_GEAR_LIGHT_RIGHT_GEAR_GREEN_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
 
-qmpe:GetUnlock1("(L:VC_GEAR_LIGHT_LEFT_GEAR_RED_VAL,number)")
-qmpe:GetUnlock2("(L:VC_GEAR_LIGHT_NOSE_GEAR_RED_VAL,number)")
-qmpe:GetUnlock3("(L:VC_GEAR_LIGHT_RIGHT_GEAR_RED_VAL,number)")
+qmpe:GetUnlock1('(L:VC_GEAR_LIGHT_LEFT_GEAR_RED_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
+qmpe:GetUnlock2('(L:VC_GEAR_LIGHT_NOSE_GEAR_RED_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
+qmpe:GetUnlock3('(L:VC_GEAR_LIGHT_RIGHT_GEAR_RED_LIGHT_VAL,number) (A:CIRCUIT GENERAL PANEL ON, Bool) * ')
 
 -- =====RMP radio
 qmpe:GetRmp1("(A:COM ACTIVE FREQUENCY:1,KHz)", "(A:COM STANDBY FREQUENCY:1, KHz) near")
-qmpe:GetRmp2("(A:COM ACTIVE FREQUENCY:2,KHz)", "(A:COM STANDBY FREQUENCY:2, KHz) near")
+if g_qmpe_pmdg737_use_nav ~= 0 then
+    qmpe:GetRmp2("(A:NAV ACTIVE FREQUENCY:1,KHz)", "(A:NAV STANDBY FREQUENCY:1,KHz)")
+else
+    qmpe:GetRmp2("(A:COM ACTIVE FREQUENCY:2,KHz)", "(A:COM STANDBY FREQUENCY:2, KHz) near")
+end
+--qmpe:GetRmp2("(A:COM ACTIVE FREQUENCY:2,KHz)", "(A:COM STANDBY FREQUENCY:2, KHz) near")
 
 -- Expert: FBW own logic
 -- RMP1 expert mode
@@ -353,8 +452,20 @@ end
 -- =====Annunciator test
 local dr_test = iDataRef:New("(L:VC_Lights_Test_SW_VAL)")          -- 20: DIM 10: BRT 0: test mode
 local dr_ac_bus = iDataRef:New("(L:iFly737MAX_Sound_DCPower_VAL)") -- 0: OFF 1: ON
+local qmcp737c_com_power = iDataRef:New("(A:AVIONICS MASTER SWITCH,Bool)")
+local dr_power1 = iDataRef:New("(A:AVIONICS MASTER SWITCH,Bool)")
+local dr_power = iDataRef:New("(L:iFly737MAX_Sound_DCPower_VAL)") -- 1 batt 2 AC bus
 
 GlobalFrameLoopManager:add(function()
+     -- expert code: cold and dark
+    local b_power = dr_power:Get()
+    local b_power1 = dr_power1:Get()
+    if b_power == 0 then
+        qmpe:Off()
+        return
+    else
+        qmpe:FreshBkl()
+    end
     -- expert code: test mode
     local b_test = dr_test:Get()
     if dr_test:ChangedUpdate() then
