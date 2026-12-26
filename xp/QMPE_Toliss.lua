@@ -22,7 +22,7 @@ local function check_verion()
         uluaLog("Toliss XP12 new version")
     end
 end
-check_verion()
+
 
 -- 0:ELEC AC  1:ELEC DC
 local iniA330_ecam_elec_acdc = 0
@@ -36,6 +36,9 @@ if not ilua_is_acftitle_excluded("A33") then
 elseif not ilua_is_acftitle_excluded("A34") then
     isINIA340 = true
     uluaLog("- QMPE Toliss A34X")
+    check_verion()
+else
+    check_verion()
 end
 
 -- ===========================================================

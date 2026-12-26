@@ -23,6 +23,14 @@ local qfcu = com.sim.qm.Qfcu.Open()
 if not qfcu then return end
 -- Do not remove above lines: hardware detection
 
+
+-- A330
+local isINIA330 = false
+if not ilua_is_acftitle_excluded("A33") then
+    isINIA330 = true
+    uluaLog("- QFCU Toliss A33X")
+end
+
 -- LED Indicator light
 -- fcu
 local dr_qfcu_airspeed = iDataRef:New("sim/cockpit2/autopilot/airspeed_dial_kts_mach")
@@ -68,7 +76,13 @@ local dr_qfcu_ap1 = iDataRef:New("AirbusFBW/AP1Engage")
 local dr_qfcu_ap2 = iDataRef:New("AirbusFBW/AP2Engage")
 local dr_qfcu_athr = iDataRef:New("AirbusFBW/ATHRmode")
 local dr_qfcu_loc = iDataRef:New("AirbusFBW/LOCilluminated")
-local dr_qfcu_exped = iDataRef:New("AirbusFBW/APVerticalMode")
+local dr_qfcu_exped
+if isINIA330 then
+    -- Toliss 330 1.3 no dataref for EXPED button, use animation instead
+    dr_qfcu_exped = iDataRef:New("AirbusFBW/FCU/AltitudePushPullAnim") -- A330
+else
+    dr_qfcu_exped = iDataRef:New("AirbusFBW/APVerticalMode") -- A319/A321
+end
 local dr_qfcu_appr = iDataRef:New("AirbusFBW/APPRilluminated")
 
 -- brightness  AirbusFBW/ALT100_1000
