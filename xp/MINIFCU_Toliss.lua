@@ -1,5 +1,6 @@
 -- *****************************************************************
--- MobiFlight MiniFCU for Toliss A319/A32X
+-- MobiFlight MiniFCU for Toliss A319/A32X / A330
+-- Zephyr test 3: A330 native inputs unchanged; A320 independent sound sync.
 -- *****************************************************************
 
 if ilua_require_toliss() then return end
@@ -22,9 +23,6 @@ local dr_hdg_dashed = iDataRef:New("AirbusFBW/HDGdashed")
 local dr_alt        = iDataRef:New("sim/cockpit/autopilot/altitude")
 local dr_vs         = iDataRef:New("sim/cockpit/autopilot/vertical_velocity")
 local dr_hdgtrk     = iDataRef:New("AirbusFBW/HDGTRKmode")
-
--- EXPED LED needs raw APVerticalMode for == 113 comparison
-local dr_vmode      = iDataRef:New("AirbusFBW/APVerticalMode")
 
 -- EFIS source datarefs (read directly for baro math)
 local dr_baro       = iDataRef:New("sim/cockpit/misc/barometer_setting")
@@ -143,33 +141,55 @@ minifcu:CfgCmd(46, "toliss_airbus/capt_baro_push")
 
 -- ===================== INPUT: Encoders (bit 47–66) =====================
 
--- ALT encoder
-minifcu:CfgCmd(47, "sim/autopilot/altitude_down")
-minifcu:CfgCmd(49, "sim/autopilot/altitude_up")
-minifcu:CfgCmd(48, "sim/autopilot/altitude_down")
-minifcu:CfgCmd(50, "sim/autopilot/altitude_up")
--- SPD encoder
-minifcu:CfgCmd(51, "sim/autopilot/airspeed_down")
-minifcu:CfgCmd(53, "sim/autopilot/airspeed_up")
-minifcu:CfgCmd(52, "sim/autopilot/airspeed_down")
-minifcu:CfgCmd(54, "sim/autopilot/airspeed_up")
--- HDG encoder
-minifcu:CfgCmd(55, "sim/autopilot/heading_down")
-minifcu:CfgCmd(57, "sim/autopilot/heading_up")
-minifcu:CfgCmd(56, "sim/autopilot/heading_down")
-minifcu:CfgCmd(58, "sim/autopilot/heading_up")
--- VS encoder
-minifcu:CfgCmd(59, "sim/autopilot/vertical_speed_down")
-minifcu:CfgCmd(61, "sim/autopilot/vertical_speed_up")
-minifcu:CfgCmd(60, "sim/autopilot/vertical_speed_down")
-minifcu:CfgCmd(62, "sim/autopilot/vertical_speed_up")
--- BARO encoder (hPa/inHg aware)
--- minifcu:CfgFc(63, "minifcu_baro_enc_left()")
--- minifcu:CfgFc(65, "minifcu_baro_enc_right()")
--- minifcu:CfgCmd(63, "sim/instruments/barometer_down")
--- minifcu:CfgCmd(65, "sim/instruments/barometer_up")
-minifcu:CfgEncFull(63, 65, "cpuwolf/flyluaio/MiniFCU/condbtn[0]", 1, 1, 0, -39500, 39500)
-minifcu:CfgEncFull(64, 66, "cpuwolf/flyluaio/MiniFCU/condbtn[0]", 1, 1, 0, -39500, 39500)
+local is_a330 = not ilua_is_acftitle_excluded("A33")
+
+-- A330 native rotation inputs: replace, never supplement, the original commands.
+if is_a330 then
+	-- ALT encoder
+	minifcu:CfgEncFull(47, 49, "AirbusFBW/FCUAltKnobRotation", 1, 1, 0, -39500, 39500)
+	minifcu:CfgEncFull(48, 50, "AirbusFBW/FCUAltKnobRotation", 1, 1, 0, -39500, 39500)
+	-- SPD encoder
+	minifcu:CfgEncFull(51, 53, "AirbusFBW/FCUSpeedKnobRotation", 1, 1, 0, -39500, 39500)
+	minifcu:CfgEncFull(52, 54, "AirbusFBW/FCUSpeedKnobRotation", 1, 1, 0, -39500, 39500)
+	-- HDG encoder
+	minifcu:CfgEncFull(55, 57, "AirbusFBW/FCUHeadingKnobRotation", 1, 1, 0, -39500, 39500)
+	minifcu:CfgEncFull(56, 58, "AirbusFBW/FCUHeadingKnobRotation", 1, 1, 0, -39500, 39500)
+	-- VS encoder
+	minifcu:CfgEncFull(59, 61, "AirbusFBW/FCUVSKnobRotation", 1, 1, 0, -39500, 39500)
+	minifcu:CfgEncFull(60, 62, "AirbusFBW/FCUVSKnobRotation", 1, 1, 0, -39500, 39500)
+	-- BARO encoder
+	minifcu:CfgEncFull(63, 65, "AirbusFBW/BaroKnobRotationCapt", 1, 1, 0, -39500, 39500)
+	minifcu:CfgEncFull(64, 66, "AirbusFBW/BaroKnobRotationCapt", 1, 1, 0, -39500, 39500)
+else
+	-- ALT encoder
+	minifcu:CfgCmd(47, "sim/autopilot/altitude_down")
+	minifcu:CfgCmd(49, "sim/autopilot/altitude_up")
+	minifcu:CfgCmd(48, "sim/autopilot/altitude_down")
+	minifcu:CfgCmd(50, "sim/autopilot/altitude_up")
+	-- SPD encoder
+	minifcu:CfgCmd(51, "sim/autopilot/airspeed_down")
+	minifcu:CfgCmd(53, "sim/autopilot/airspeed_up")
+	minifcu:CfgCmd(52, "sim/autopilot/airspeed_down")
+	minifcu:CfgCmd(54, "sim/autopilot/airspeed_up")
+	-- HDG encoder
+	minifcu:CfgCmd(55, "sim/autopilot/heading_down")
+	minifcu:CfgCmd(57, "sim/autopilot/heading_up")
+	minifcu:CfgCmd(56, "sim/autopilot/heading_down")
+	minifcu:CfgCmd(58, "sim/autopilot/heading_up")
+	-- VS encoder
+	minifcu:CfgCmd(59, "sim/autopilot/vertical_speed_down")
+	minifcu:CfgCmd(61, "sim/autopilot/vertical_speed_up")
+	minifcu:CfgCmd(60, "sim/autopilot/vertical_speed_down")
+	minifcu:CfgCmd(62, "sim/autopilot/vertical_speed_up")
+	-- BARO encoder (hPa/inHg aware)
+	-- minifcu:CfgFc(63, "minifcu_baro_enc_left()")
+	-- minifcu:CfgFc(65, "minifcu_baro_enc_right()")
+	-- minifcu:CfgCmd(63, "sim/instruments/barometer_down")
+	-- minifcu:CfgCmd(65, "sim/instruments/barometer_up")
+	minifcu:CfgEncFull(63, 65, "cpuwolf/flyluaio/MiniFCU/condbtn[0]", 1, 1, 0, -39500, 39500)
+	minifcu:CfgEncFull(64, 66, "cpuwolf/flyluaio/MiniFCU/condbtn[0]", 1, 1, 0, -39500, 39500)
+end
+
 -- ===================== OUTPUT: LEDs =====================
 
 minifcu:GetAp1('AirbusFBW/AP1Engage')
@@ -211,7 +231,11 @@ minifcu:GetFcuFpaValue('sim/cockpit/autopilot/vertical_velocity', 1)
 minifcu:GetFcuHdgTrkMode('AirbusFBW/HDGTRKmode')
 
 -- ======= OUTPUT: EFIS LED and LCD (miniEFIS LED and LCD custom device, 32) =======
-minifcu:GetExped("AirbusFBW/APVerticalMode", false, 110)
+if is_a330 then
+	minifcu:GetExped("AirbusFBW/OHPLightsATA31[51]")
+else
+	minifcu:GetExped("AirbusFBW/APVerticalMode", false, 110)
+end
 -- MT 9 (miniEFIS LED and LCD): baro unit (inverted: BaroUnitCapt 1=hPa → show 0)
 minifcu:GetEfisBaroInhgHpaUnit('AirbusFBW/BaroUnitCapt')
 -- MT 8 (miniEFIS LED and LCD): baro STD flag
@@ -285,7 +309,7 @@ GlobalFrameLoopManager:add(function()
 	local baro_unit = dr_baro_unit:Get()
 	local baro = dr_baro:Get()
 	-- Fix Captain Baro
-	if idr_minifcu_hid_condbtn_0:ChangedUpdate() then
+	if not is_a330 and idr_minifcu_hid_condbtn_0:ChangedUpdate() then
 		local smallstep = idr_minifcu_hid_condbtn_0:Delta()
 		-- uluaLog(string.format("toliss baro step=%d", smallstep))
 		if baro_unit == 1 then
@@ -307,7 +331,16 @@ GlobalFrameLoopManager:add(function()
 	minifcu:SetAppr()
 
 	-- EXPED LED
-	minifcu:SetExped()
+	if minifcu.d_exped then
+		if is_a330 then
+			if minifcu.d_exped:ChangedUpdate() then
+				local lamp_on = minifcu.d_exped:GetOld() > 0
+				minifcu:SetExped(lamp_on and 255 or 0)
+			end
+		else
+			minifcu:SetExped()
+		end
+	end
 
 	-- FCU LCD (miniFCU LCD custom device)
 	local is_mach = dr_is_mach:Get()
@@ -406,3 +439,70 @@ GlobalFrameLoopManager:add(function()
 	minifcu:SetFcuFdValue()
 	minifcu:SetFcuLsValue()
 end)
+
+-- A320 sound sync: independent of hardware command dispatch.
+-- Port of v12 thresholds, mode guards, native deduplication and cooldown.
+local sound_knobs = {}
+local sound_period
+if not is_a330 then
+    local function bind_sound(label, target, path, modes, minimum, maximum, ias_only)
+        local ok, anim = pcall(function()
+            local ref = iDataRef:New(path)
+            assert(type(ref:Get()) == "number")
+            return ref
+        end)
+        if not ok then
+            uluaLog("MiniFCU: unavailable sound animation " .. label)
+            return
+        end
+        sound_knobs[#sound_knobs + 1] = {
+            label = label, target = target, anim = anim, modes = modes,
+            minimum = minimum, maximum = maximum, ias_only = ias_only,
+            cooldown = 0, previous_modes = {}
+        }
+    end
+    sound_period = iDataRef:New("sim/operation/misc/frame_rate_period")
+    bind_sound("SPD", dr_ias, "ckpt/fcu/airspeed/anim", {dr_is_mach}, 0.5, 30, true)
+    bind_sound("ALT", dr_alt, "ckpt/fcu/altitide/anim", {}, 0.5, 10000)
+    bind_sound("VS", dr_vs, "ckpt/fcu/vvi/anim", {dr_hdgtrk}, 0.5, 5000)
+    bind_sound("BARO", dr_baro, "ckpt/fcu/baroLeft/anim", {dr_baro_unit, dr_baro_std}, 0.00005, 0.3)
+end
+
+local function update_sound_knob(knob, dt)
+    local target, anim = knob.target:Get(), knob.anim:Get()
+    local stable = true
+    for i, mode in ipairs(knob.modes) do
+        local value = mode:Get()
+        if value ~= knob.previous_modes[i] then stable = false end
+        knob.previous_modes[i] = value
+    end
+    if knob.previous_target ~= nil then
+        knob.cooldown = math.max(0, knob.cooldown - dt)
+        local delta = target - knob.previous_target
+        if stable and (not knob.ias_only or knob.previous_modes[1] < 0.5)
+            and math.abs(delta) >= knob.minimum and math.abs(delta) <= knob.maximum
+            and math.abs(anim - knob.previous_anim) < 0.5 and knob.cooldown <= 0 then
+            anim = anim + (delta > 0 and 1 or -1)
+            knob.anim:Set(anim)
+            knob.cooldown = 0.040
+        end
+    end
+    knob.previous_target = target
+    knob.previous_anim = anim
+end
+
+-- Separate frame callback, registered after the original hardware/display loop.
+if not is_a330 and #sound_knobs > 0 then
+    GlobalFrameLoopManager:add(function()
+        local dt = sound_period:Get()
+        if type(dt) ~= "number" or dt <= 0 or dt > 0.5 then dt = 1 / 60 end
+        for i = #sound_knobs, 1, -1 do
+            local knob = sound_knobs[i]
+            local ok = pcall(update_sound_knob, knob, dt)
+            if not ok then
+                uluaLog("MiniFCU: disabled sound animation " .. knob.label)
+                table.remove(sound_knobs, i)
+            end
+        end
+    end)
+end

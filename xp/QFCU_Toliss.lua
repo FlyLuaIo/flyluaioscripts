@@ -78,8 +78,8 @@ local dr_qfcu_athr = iDataRef:New("AirbusFBW/ATHRmode")
 local dr_qfcu_loc = iDataRef:New("AirbusFBW/LOCilluminated")
 local dr_qfcu_exped
 if isINIA330 then
-    -- Toliss 330 1.3 no dataref for EXPED button, use animation instead
-    dr_qfcu_exped = iDataRef:New("AirbusFBW/FCU/AltitudePushPullAnim") -- A330
+    -- Toliss 330 1.3 for EXPED button
+    dr_qfcu_exped = iDataRef:New("AirbusFBW/OHPLightsATA31[51]") -- A330
 else
     dr_qfcu_exped = iDataRef:New("AirbusFBW/APVerticalMode") -- A319/A321
 end
