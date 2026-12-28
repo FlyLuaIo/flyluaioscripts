@@ -79,9 +79,9 @@ local dr_qfcu_loc = iDataRef:New("AirbusFBW/LOCilluminated")
 local dr_qfcu_exped
 if isINIA330 then
     -- Toliss 330 1.3 for EXPED button
-    dr_qfcu_exped = iDataRef:New("AirbusFBW/OHPLightsATA31[51]") -- A330
+    dr_qfcu_exped = iDataRef:New("AirbusFBW/OHPLightsATA31[51]", 0, false, 0) -- A330
 else
-    dr_qfcu_exped = iDataRef:New("AirbusFBW/APVerticalMode") -- A319/A321
+    dr_qfcu_exped = iDataRef:New("AirbusFBW/APVerticalMode", 0, false, 110) -- A319/A321
 end
 local dr_qfcu_appr = iDataRef:New("AirbusFBW/APPRilluminated")
 
@@ -209,7 +209,7 @@ function digi_disp_set_LEDS_fcu()
         uluaSet(idr_qfcu_hid_ledsathr, ilua_bool_ternary(qfcu_athr, 0))     -- athr)
         uluaSet(idr_qfcu_hid_ledsloc, ilua_bool_ternary(qfcu_loc, 0))       -- qfcu_loc)
         uluaSet(idr_qfcu_hid_ledsappr, ilua_bool_ternary(qfcu_appr, 0))     -- qfcu_appr)
-        uluaSet(idr_qfcu_hid_ledsexped, ilua_bool_ternary(qfcu_exped, 110)) -- qfcu_exped)
+        uluaSet(idr_qfcu_hid_ledsexped, dr_qfcu_exped:GetOldBit()) -- qfcu_exped)
     end
 end
 
